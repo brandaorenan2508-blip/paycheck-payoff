@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paycheck Payoff — Pay off debt by the paycheck</title>
+<meta name="description" content="A $17 spreadsheet for Google Sheets and Excel that splits every paycheck four ways and gives your debt a real end date.">
+<meta name="theme-color" content="#14181C">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/hero-640.webp" as="image" imagesrcset="assets/hero-640.webp 640w, assets/hero-1200.webp 1200w" imagesizes="(min-width:960px) 45vw, 100vw" fetchpriority="high">
+<style>
+@font-face{font-family:Archivo;src:url(assets/archivo.woff2) format("woff2");font-weight:400 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Mono;src:url(assets/mono.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--ink:#14181C;--ink2:#1C2228;--ink3:#262E35;--mint:#5FE3A1;--paper:#EDEAE3;--paper2:#B9B5AC;--coral:#FF6B4A;--line:#33404A;
+--ease:cubic-bezier(.16,1,.3,1);--pad:clamp(20px,5vw,48px)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scrollbar-color:var(--ink3) var(--ink)}
+body{background:var(--ink);color:var(--paper);font:400 1.0625rem/1.6 Archivo,system-ui,sans-serif;font-stretch:100%;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--mint);color:var(--ink)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:4px}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.2em}
+.num,.mono{font-family:Mono,ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3{font-stretch:72%;font-weight:850;line-height:.92;letter-spacing:-.02em;text-wrap:balance;text-transform:uppercase}
+h1{font-size:clamp(3.1rem,13vw,6rem)}
+h2{font-size:clamp(2.3rem,8.5vw,4.4rem);margin-bottom:.45em}
+h3{font-size:1.5rem;line-height:1}
+p{max-width:62ch;text-wrap:pretty}
+.lede{font-size:clamp(1.12rem,3.6vw,1.3rem);color:var(--paper2)}
+em{font-style:normal;color:var(--mint)}
+section{padding:clamp(72px,14vw,140px) 0}
+
+/* buttons */
+.buy{display:inline-flex;align-items:center;gap:.75em;background:var(--mint);color:var(--ink);font-weight:800;font-stretch:88%;font-size:1.12rem;text-transform:uppercase;text-decoration:none;
+padding:1.05em 1.5em;border-radius:999px;transition:transform .5s var(--ease),background .3s;letter-spacing:.01em;min-height:56px}
+.buy:hover{background:#7CF0B6;transform:translateY(-2px)}
+.buy:active{transform:translateY(1px)}
+.buy .p{font-family:Mono,monospace;font-weight:500;background:var(--ink);color:var(--mint);border-radius:999px;padding:.25em .6em;font-size:.92em}
+.fine{font-size:.88rem;color:var(--paper2);margin-top:14px}
+
+/* nav */
+.top{position:absolute;inset:0 0 auto;z-index:5;padding:18px var(--pad);display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-stretch:80%;text-transform:uppercase;letter-spacing:.02em;text-decoration:none}
+.top a.mini{font-size:.9rem;color:var(--mint);text-decoration:none;font-weight:700}
+
+/* hero */
+.hero{position:relative;padding:96px 0 64px;min-height:100svh;display:grid;align-items:end;isolation:isolate}
+.hero picture{position:absolute;inset:0;z-index:-1}
+.hero picture img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;filter:saturate(.85)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,24,28,.15) 0%,rgba(20,24,28,.45) 35%,rgba(20,24,28,.88) 60%,var(--ink) 85%)}
+.hero h1{font-size:clamp(2.4rem,10vw,5.2rem)}
+.hero h1 span{display:block}
+.hero h1 .d{color:var(--mint)}
+.hero .lede{margin:22px 0 30px;color:#D6D2C9}
+.hero-grid{display:grid;gap:44px}
+@media(min-width:960px){
+ .hero{align-items:center;padding:120px 0 80px}
+ .hero picture{inset:0 0 0 auto;width:48%}
+ .hero::after{background:linear-gradient(90deg,var(--ink) 50%,rgba(20,24,28,.4) 75%,rgba(20,24,28,.15)),linear-gradient(0deg,var(--ink),transparent 30%)}
+ .hero-grid{grid-template-columns:1.15fr .85fr;align-items:center}
+}
+
+/* receipt */
+.receipt{--w:min(100%,380px);width:var(--w);background:var(--paper);color:var(--ink);font-family:Mono,monospace;font-size:.86rem;line-height:1.5;padding:22px 22px 30px;position:relative;
+box-shadow:0 30px 50px -20px rgba(0,0,0,.7);transform:rotate(-1.5deg);justify-self:center;
+-webkit-mask:radial-gradient(circle at 8px 100%,transparent 6px,#000 6.5px) 0 0/16px 100% repeat-x;mask:radial-gradient(circle at 8px 100%,transparent 6px,#000 6.5px) 0 0/16px 100% repeat-x}
+.receipt.print{animation:print 1.6s var(--ease) .25s both}
+@keyframes print{from{clip-path:inset(0 0 100% 0);transform:rotate(-1.5deg) translateY(-24px)}to{clip-path:inset(0 0 0 0);transform:rotate(-1.5deg)}}
+.receipt h4{font:700 .82rem/1.2 Mono,monospace;text-align:center;letter-spacing:.12em}
+.receipt .sub{text-align:center;color:#5a5852;font-size:.76rem;margin:4px 0 12px}
+.receipt hr{border:0;border-top:1.5px dashed #9b978e;margin:10px 0}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row b{font-weight:500}
+.row.big{font-size:1.15rem;font-weight:700;padding-top:4px}
+.row.big b{font-weight:700}
+.tgt{margin-top:12px;background:var(--ink);color:var(--mint);padding:10px 12px;display:flex;justify-content:space-between;font-size:.8rem}
+.stamp{position:absolute;right:14px;bottom:44px;transform:rotate(-14deg);color:var(--coral);border:2.5px solid currentColor;border-radius:6px;padding:4px 8px;font-weight:700;font-size:.78rem;letter-spacing:.1em;opacity:.9}
+
+/* ticker */
+.ticker{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;font-family:Mono,monospace;font-size:.9rem;color:var(--paper2);padding:14px 0}
+.ticker div{display:inline-block;animation:tick 38s linear infinite;padding-left:100%}
+.ticker span{margin-right:2.5em}
+.ticker i{font-style:normal;color:var(--mint)}
+@keyframes tick{to{transform:translateX(-100%)}}
+
+/* problem */
+.prob{display:grid;gap:28px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;font-family:Mono,monospace;font-size:.8rem}
+.cal b{font-weight:500;aspect-ratio:1;display:grid;place-items:center;background:var(--ink2);color:#8C98A1;border-radius:4px}
+.cal b.pay{background:var(--mint);color:var(--ink)}
+.cal b.due{box-shadow:inset 0 0 0 1.5px var(--coral);color:var(--paper)}
+.cal b.gap{background:#3a1f1a;color:var(--coral)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.82rem;color:var(--paper2);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+@media(min-width:900px){.prob{grid-template-columns:1.1fr .9fr;align-items:center;gap:64px}}
+
+/* envelopes (signature) */
+.split{background:var(--ink2)}
+.calc{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;margin:28px 0 40px}
+.calc label{display:block;font-size:.85rem;color:var(--paper2);margin-bottom:6px}
+.field{display:flex;align-items:center;background:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:0 14px;transition:border-color .3s}
+.field:focus-within{border-color:var(--mint)}
+.field span{font-family:Mono,monospace;color:var(--paper2)}
+.field input{all:unset;font-family:Mono,monospace;font-size:1.6rem;width:6.2ch;padding:10px 6px;color:var(--paper);caret-color:var(--mint)}
+.seg{display:flex;background:var(--ink);border-radius:12px;padding:4px;border:1.5px solid var(--line)}
+.seg button{all:unset;cursor:pointer;padding:10px 14px;border-radius:8px;font-size:.9rem;font-weight:600;color:var(--paper2);transition:background .3s,color .3s}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.envs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:900px){.envs{grid-template-columns:repeat(4,1fr);gap:18px}}
+.env{position:relative;border-radius:6px;padding:16px 16px 18px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;color:var(--ink);overflow:hidden;isolation:isolate;
+transition:transform .6s var(--ease)}
+.env::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c);clip-path:polygon(0 0,50% 34%,100% 0,100% 100%,0 100%)}
+.env::after{content:"";position:absolute;inset:0;z-index:-2;background:var(--c2)}
+.env .fill{position:absolute;left:12%;right:12%;bottom:-8px;z-index:-1;height:var(--h,0%);max-height:70%;background:var(--ink);opacity:.14;border-radius:4px 4px 0 0;transition:height .9s var(--ease)}
+.env h3{font-size:1.9rem}
+.env small{display:block;font-size:.8rem;line-height:1.35;margin:6px 0 10px;opacity:.78}
+.env .num{font-size:1.35rem;font-weight:700}
+.e1{--c:#EDEAE3;--c2:#CFCBC1}.e2{--c:#C9C3B6;--c2:#ADA698}.e3{--c:#8FA3AE;--c2:#73868F}
+.e4{--c:var(--mint);--c2:#3FB07B}
+.e4 .num{font-size:1.7rem}
+.env:hover{transform:translateY(-4px)}
+.sendto{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:1rem}
+.sendto .chip{font-family:Mono,monospace;background:var(--coral);color:var(--ink);padding:6px 12px;border-radius:999px;font-weight:700}
+
+/* inside list */
+.inside{display:grid;gap:40px}
+@media(min-width:900px){.inside{grid-template-columns:.9fr 1.1fr;gap:72px}}
+.tabs{list-style:none;padding:0;font-size:1.02rem;border-top:1px solid var(--line)}
+.tabs li{display:grid;grid-template-columns:minmax(120px,.45fr) 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tabs b{font-weight:800;font-stretch:80%;text-transform:uppercase;letter-spacing:.01em}
+.tabs span{color:var(--paper2)}
+.photo{border-radius:8px;overflow:hidden;position:relative}
+.photo img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(.25) contrast(1.05)}
+.photo figcaption{position:absolute;left:12px;bottom:12px;background:var(--ink);font-family:Mono,monospace;font-size:.78rem;padding:6px 10px;border-radius:4px}
+
+/* proof */
+.proof{background:var(--paper);color:var(--ink)}
+.proof .lede{color:#4b4943}
+.proof em{color:#0F7A4B}
+.date{font-weight:900;font-stretch:62%;font-size:clamp(5rem,24vw,13rem);line-height:.8;letter-spacing:-.03em;text-transform:uppercase;margin:24px 0 8px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:2px solid var(--ink);margin-top:32px;max-width:760px}
+.facts div{padding:16px 14px 18px 0;border-bottom:1px solid #cfcbc1}
+.facts .num{display:block;font-size:clamp(1.5rem,6vw,2.2rem);font-weight:700}
+.facts span{font-size:.88rem;color:#5a5852}
+@media(min-width:760px){.facts{grid-template-columns:repeat(4,1fr)}}
+.note{font-size:.82rem;color:#5a5852;margin-top:18px}
+
+/* fit */
+.fit{display:grid;gap:36px}
+@media(min-width:860px){.fit{grid-template-columns:1fr 1fr;gap:64px}}
+.fit ul{list-style:none;padding:0}
+.fit li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fit svg{flex:none;margin-top:4px}
+
+/* offer */
+.offer{text-align:center}
+.offer .receipt{margin:36px auto 0;transform:rotate(1deg);text-align:left;--w:min(100%,420px)}
+.price{font-weight:900;font-stretch:62%;font-size:clamp(6rem,30vw,11rem);line-height:.8;color:var(--mint);margin:10px 0 6px}
+.offer p{margin:0 auto}
+
+/* faq */
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:700;font-size:1.12rem;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;border-right:2px solid var(--mint);border-bottom:2px solid var(--mint);transform:translateY(-70%) rotate(45deg);transition:transform .4s var(--ease)}
+details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+details p{padding:0 0 22px;color:var(--paper2)}
+
+footer{padding:48px 0 120px;border-top:1px solid var(--line);font-size:.82rem;color:#8c9399}
+footer p{max-width:80ch;margin-bottom:10px}
+
+/* sticky bar */
+.bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+background:rgba(28,34,40,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 18px;
+transform:translateY(140%);transition:transform .6s var(--ease)}
+.bar.on{transform:none}
+.bar .t{font-size:.86rem;line-height:1.2}
+.bar .t b{display:block;font-size:.98rem}
+.bar .buy{min-height:48px;padding:.7em 1.15em;font-size:.95rem}
+@media(min-width:960px){.bar{left:auto;right:24px;width:420px}}
+
+/* reveal */
+.rv{transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease)}
+.js .rv:not(.in){opacity:0;transform:translateY(28px);filter:blur(6px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv:not(.in){opacity:1;transform:none;filter:none}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="top">
+ <a class="logo" href="#"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="5" width="24" height="16" rx="2" fill="none" stroke="#5FE3A1" stroke-width="2"/><path d="M1 7l12 8 12-8" fill="none" stroke="#5FE3A1" stroke-width="2"/></svg>Paycheck Payoff</a>
+ <a class="mini" href="#buy">Get it — $17</a>
+</header>
+
+<main>
+<section class="hero">
+ <picture>
+  <img src="assets/hero-640.webp" srcset="assets/hero-640.webp 640w, assets/hero-1200.webp 1200w" sizes="(min-width:960px) 48vw, 100vw" width="640" height="853" alt="A person working through bills at a desk under a single lamp late at night" fetchpriority="high">
+ </picture>
+ <div class="wrap hero-grid">
+  <div>
+   <h1><span>Your budget runs on the 1st.</span><span>Your paycheck doesn't.</span><span class="d">That's why the debt never shrinks.</span></h1>
+   <p class="lede">Paycheck Payoff is a spreadsheet for Google Sheets and Excel that plans your money one paycheck at a time. It covers only the bills due before your next payday, sends everything left to one debt, and shows you the month you're done.</p>
+   <a class="buy" href="https://pay.cakto.com.br/6izb6tt_1467644">Get Paycheck Payoff <span class="p">$17</span></a>
+   <p class="fine">One payment, no subscription · Instant download · 14-day money-back guarantee</p>
+  </div>
+  <div class="receipt print" aria-label="Example paycheck split receipt">
+   <h4>PAYDAY · FRI DEC 11</h4>
+   <p class="sub">covers bills due through Dec 24</p>
+   <div class="row"><span>TAKE-HOME</span><b>$1,635.00</b></div>
+   <hr>
+   <div class="row"><span>BILLS</span><b>$1,006.30</b></div>
+   <div class="row"><span>BASICS</span><b>$420.00</b></div>
+   <div class="row"><span>BUFFER</span><b>$40.00</b></div>
+   <hr>
+   <div class="row big"><span>BLAST</span><b>$168.70</b></div>
+   <div class="tgt"><span>SEND TO →</span><span>BNPL · SOFA</span></div>
+   <div class="row" style="margin-top:12px"><span>DEBT-FREE</span><b>MAY 2028</b></div>
+   <span class="stamp">EXAMPLE</span>
+  </div>
+ </div>
+</section>
+
+<div class="ticker" aria-hidden="true"><div>
+ <span>BILLS <i>→</i> due before next payday</span><span>BASICS <i>→</i> groceries, gas, household</span><span>BUFFER <i>→</i> a small cushion</span><span>BLAST <i>→</i> one debt. not five.</span>
+ <span>BILLS <i>→</i> due before next payday</span><span>BASICS <i>→</i> groceries, gas, household</span><span>BUFFER <i>→</i> a small cushion</span><span>BLAST <i>→</i> one debt. not five.</span>
+</div></div>
+
+<section>
+ <div class="wrap prob">
+  <div class="rv">
+   <h2>It's not you. <em>It's the calendar.</em></h2>
+   <p class="lede">You get paid on a Friday. Rent hits on the 1st. The car payment lands two days before the next check. On paper the monthly budget works. By the 12th it doesn't.</p>
+   <p style="margin-top:18px">So the card comes out to cover the gap. Next month the minimum is a little bigger, and so is the gap. That isn't a discipline problem. You're following a plan built for a calendar you don't get paid on.</p>
+   <p style="margin-top:18px">And paying a little on everything only feels responsible. When every debt gets a sliver, none of them goes away, and interest eats the difference. Minimums are designed to keep you paying, not to get you out.</p>
+  </div>
+  <div class="rv">
+   <div class="cal" role="img" aria-label="A month calendar showing paydays on two Fridays and bills due in the gap between them">
+    <b>1</b><b class="due">2</b><b>3</b><b>4</b><b class="pay">5</b><b>6</b><b>7</b>
+    <b>8</b><b>9</b><b class="due">10</b><b>11</b><b>12</b><b>13</b><b>14</b>
+    <b>15</b><b class="gap">16</b><b class="gap">17</b><b class="gap">18</b><b class="pay">19</b><b>20</b><b>21</b>
+    <b class="due">22</b><b>23</b><b>24</b><b>25</b><b>26</b><b>27</b><b class="due">28</b>
+   </div>
+   <div class="legend"><span><i style="background:#5FE3A1"></i>Payday</span><span><i style="box-shadow:inset 0 0 0 1.5px #FF6B4A"></i>Bill due</span><span><i style="background:#3a1f1a"></i>The broke days</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="split" id="how">
+ <div class="wrap">
+  <div class="rv">
+   <h2>Four envelopes. <em>Every payday.</em></h2>
+   <p class="lede">The 4B Paycheck Split answers the only question that matters on payday: where does this check go? Type a paycheck and watch.</p>
+  </div>
+  <div class="calc rv">
+   <div><label for="pay">Take-home per paycheck</label><div class="field"><span>$</span><input id="pay" inputmode="numeric" value="1635" aria-describedby="payhelp"></div></div>
+   <div><label id="fq">I get paid</label><div class="seg" role="group" aria-labelledby="fq"><button type="button" data-n="52" aria-pressed="false">Weekly</button><button type="button" data-n="26" aria-pressed="true">Every 2 wks</button><button type="button" data-n="24" aria-pressed="false">2× month</button></div></div>
+  </div>
+  <p id="payhelp" class="fine" style="margin:-24px 0 24px">Illustration with typical splits. The spreadsheet uses your real bills and due dates.</p>
+  <div class="envs rv">
+   <div class="env e1"><span class="fill"></span><h3>Bills</h3><small>Only what's due before your next payday</small><span class="num" id="o1">$0</span></div>
+   <div class="env e2"><span class="fill"></span><h3>Basics</h3><small>Groceries, gas, household</small><span class="num" id="o2">$0</span></div>
+   <div class="env e3"><span class="fill"></span><h3>Buffer</h3><small>So one surprise doesn't send you back to the card</small><span class="num" id="o3">$0</span></div>
+   <div class="env e4"><span class="fill"></span><h3>Blast</h3><small>Everything left, to one target debt. Then the next.</small><span class="num" id="o4">$0</span></div>
+  </div>
+  <div class="sendto rv"><span>Send the Blast to</span><span class="chip">the debt on top of your list</span><span class="mono" style="color:var(--paper2)">≈ <span id="mo">$0</span>/mo toward debt</span></div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap inside">
+  <figure class="photo rv">
+   <img src="assets/phone-640.webp" srcset="assets/phone-640.webp 640w, assets/phone-1200.webp 1200w" sizes="(min-width:900px) 40vw, 100vw" width="640" height="427" loading="lazy" decoding="async" alt="Hands holding cash next to a phone calculator">
+   <figcaption>10 minutes every payday</figcaption>
+  </figure>
+  <div class="rv">
+   <h2>What's inside</h2>
+   <ul class="tabs">
+    <li><b>My Paydays</b><span>Pick your pay schedule and the next 12 months of paydays fill in by themselves. Three-paycheck months are flagged, so you plan the extra check instead of losing it.</span></li>
+    <li><b>Bills Calendar</b><span>Every bill matched to the paycheck that covers it. Split rent across checks. No more short Fridays.</span></li>
+    <li><b>Debt List</b><span>Up to 30 debts: cards, BNPL, medical, car. Always shows your current target and what's next.</span></li>
+    <li><b>4B Split</b><span>Every paycheck for the next year, already split. Payday becomes a 10-minute job: move the money, done.</span></li>
+    <li><b>Payoff Plan</b><span>Snowball, Avalanche or your own order, compared side by side. No guessing which wins for your numbers.</span></li>
+    <li><b>Dashboard</b><span>Your Debt-Free Date, percent paid, interest avoided and a balance countdown. The screen you'll want to open.</span></li>
+    <li><b>Extras</b><span>Sinking Funds so yearly costs stop showing up as emergencies, and a Wins Log for every card you close.</span></li>
+    <li><b>Bonus: 2027 Payday Calendar</b><span>Your 3-paycheck months marked in advance, with a plan for every extra check before it lands.</span></li>
+    <li><b>Bonus: Printable Payoff Pack</b><span>Debt thermometer, 100-square tracker, 4B Split worksheet and bill tracker. Print, stick on the fridge, color in.</span></li>
+    <li><b>Bonus: The Found Money List</b><span>40 practical places to free up cash for your Blast line, without a second job.</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="proof">
+ <div class="wrap">
+  <div class="rv">
+   <h2>One example. Real math.</h2>
+   <p class="lede">Meet "Jess," the sample inside the file. Paid every other Friday, $15,300 across five debts. Same income, same bills. The only change: every paycheck now follows the 4B Split.</p>
+   <p class="date" aria-label="Debt-free date May 2028">May<br>2028</p>
+  </div>
+  <div class="facts rv">
+   <div><span class="num">18</span><span>months to debt-free</span></div>
+   <div><span class="num">$961</span><span>to debt each month</span></div>
+   <div><span class="num">$4,579</span><span>interest avoided vs. minimums only</span></div>
+   <div><span class="num">82 → 18</span><span>months, minimums vs. her plan</span></div>
+  </div>
+  <p class="note">Sample data included in the download, calculated by the spreadsheet. Jess is an example, not a customer. Your date depends on your numbers. Not a promise of results.</p>
+ </div>
+</section>
+
+<section>
+ <div class="wrap fit">
+  <div class="rv">
+   <h2>For you if</h2>
+   <ul>
+    <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9.5l4.5 4L16 4" fill="none" stroke="#5FE3A1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>You get paid weekly or every two weeks, and monthly budgets never last past the middle of the month.</li>
+    <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9.5l4.5 4L16 4" fill="none" stroke="#5FE3A1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>You have cards, BNPL or medical bills and no idea when it ends.</li>
+    <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9.5l4.5 4L16 4" fill="none" stroke="#5FE3A1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>You'd rather follow one instruction per payday than track every coffee.</li>
+   </ul>
+  </div>
+  <div class="rv">
+   <h2>Not for you if</h2>
+   <ul>
+    <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" fill="none" stroke="#FF6B4A" stroke-width="2.4" stroke-linecap="round"/></svg>You want an app that syncs with your bank. This file never connects to anything.</li>
+    <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" fill="none" stroke="#FF6B4A" stroke-width="2.4" stroke-linecap="round"/></svg>You're dealing with collections or legal action. Start with a nonprofit credit counselor.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="offer" id="buy">
+ <div class="wrap">
+  <h2 class="rv">Your date is in there.<br><em>Go find it.</em></h2>
+  <p class="price num rv">$17</p>
+  <p class="lede rv">One payment. No subscription. Yours to keep.</p>
+  <div class="receipt rv" aria-label="Order summary">
+   <h4>PAYCHECK PAYOFF</h4>
+   <p class="sub">order summary</p>
+   <div class="row"><span>Google Sheets version</span><b>✓</b></div>
+   <div class="row"><span>Excel version (.xlsx)</span><b>✓</b></div>
+   <div class="row"><span>Filled-in example file (Jess)</span><b>✓</b></div>
+   <div class="row"><span>Start Here guide, inside</span><b>✓</b></div>
+   <div class="row"><span>Bonus: 2027 Payday Calendar (PDF)</span><b>✓</b></div>
+   <div class="row"><span>Bonus: Printable Payoff Pack (PDF)</span><b>✓</b></div>
+   <div class="row"><span>Bonus: The Found Money List (PDF)</span><b>✓</b></div>
+   <div class="row"><span>14-day money-back guarantee</span><b>✓</b></div>
+   <hr>
+   <div class="row big"><span>TOTAL</span><b>$17.00</b></div>
+   <a class="buy" href="https://pay.cakto.com.br/6izb6tt_1467644" style="width:100%;justify-content:center;margin-top:18px">Get instant access <span class="p">$17</span></a>
+   <p class="fine" style="text-align:center">Download link by email right after checkout.</p>
+  </div>
+  <div class="rv" style="max-width:520px;margin:48px auto 0">
+   <h3>14-day guarantee. No fine print.</h3>
+   <p style="margin-top:12px;color:var(--paper2)">Set up your sheet, find your date, use it on your next payday. If within 14 days you decide it's not for you, email us and we'll refund your $17. No forms, no questions.</p>
+  </div>
+ </div>
+</section>
+
+<section style="padding-top:0">
+ <div class="wrap" style="max-width:820px">
+  <h2 class="rv">Questions</h2>
+  <details><summary>Do I need Excel?</summary><p>No. It works in free Google Sheets in your browser. An Excel version is included too.</p></details>
+  <details><summary>I'm bad with spreadsheets.</summary><p>You only type into the blue cells. The Start Here tab walks you through setup (about 20 minutes), then it's about 10 minutes each payday.</p></details>
+  <details><summary>I've quit every budget I've tried. Why would this one stick?</summary><p>Most budgets ask you to track everything, all month. This asks for one thing per payday: move the money where the split says. Less to keep up with means less to quit.</p></details>
+  <details><summary>Why pay $17 when free templates exist?</summary><p>Free templates are built around the month. This one is built around your paydays, matches each bill to the check that covers it, and compares three payoff orders with your real numbers.</p></details>
+  <details><summary>Does it connect to my bank?</summary><p>No. Nothing leaves your file. You type a few balances each payday.</p></details>
+  <details><summary>Snowball or Avalanche?</summary><p>Both, plus your own order. The Payoff Plan compares them side by side so you can pick.</p></details>
+  <details><summary>How do I get it?</summary><p>Right after checkout you get the download link by email.</p></details>
+  <details><summary>What if it's not for me?</summary><p>You have 14 days. Email us and we'll refund your $17.</p></details>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <p>Paycheck Payoff is an educational planning tool, not financial, legal or tax advice. Dates and amounts are estimates based on the numbers you enter. Results vary.</p>
+  <p><a href="terms.html" style="color:inherit">Terms of Use</a> · <a href="privacy.html" style="color:inherit">Privacy Policy</a> · <a href="refund.html" style="color:inherit">Refund Policy</a></p>
+  <p>Photos: Unsplash. © Paycheck Payoff</p>
+ </div>
+</footer>
+
+<div class="bar" id="bar" aria-hidden="true">
+ <span class="t"><b>Paycheck Payoff</b>Sheets + Excel</span>
+ <a class="buy" href="https://pay.cakto.com.br/6izb6tt_1467644" tabindex="-1">Get it <span class="p">$17</span></a>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+let N=26;
+function run(){
+ const p=Math.max(0,+($('#pay').value.replace(/[^\d.]/g,''))||0);
+ const bills=p*.55,basics=Math.min(p*.24,p-bills),buffer=Math.min(40*26/N,Math.max(0,p-bills-basics)),blast=Math.max(0,p-bills-basics-buffer);
+ [bills,basics,buffer,blast].forEach((v,i)=>{$('#o'+(i+1)).textContent=fmt(v);document.querySelectorAll('.env .fill')[i].style.setProperty('--h',(p?v/p*100:0)+'%')});
+ $('#mo').textContent=fmt(blast*N/12);
+}
+$('#pay').addEventListener('input',run);
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));N=+b.dataset.n;run()}));
+run();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const bar=$('#bar'),hero=$('.hero'),buy=$('#buy');let hv=true,bv=false;
+const sb=()=>bar.classList.toggle('on',!hv&&!bv);
+new IntersectionObserver(([e])=>{hv=e.isIntersecting;sb()}).observe(hero);
+new IntersectionObserver(([e])=>{bv=e.isIntersecting;sb()}).observe(buy);
+})();
+</script>
+</body>
+</html>
